@@ -168,3 +168,800 @@
     50%  { top: 80%; }
     100% { top: 15%; }
 }
+
+
+/* ============================================================
+   THÈME SOMBRE + ONGLETS (refonte, étape 1)
+   Tout est ici : pour changer une couleur, change-la dans :root.
+   Les « !important » servent à reprendre la main sur les couleurs
+   écrites directement dans les blocs de l'appli.
+   ============================================================ */
+:root {
+    --fond: #0F1419;
+    --carte: #1A2128;
+    --carte-2: #222B33;
+    --trait: #2C3640;
+    --barre: #151B21;
+    --texte: #ECF2EF;
+    --texte-2: #D5DEE4;
+    --discret: #9AA8B4;
+    --vert: #4ADE9B;
+    --vert-doux: #163A2C;
+    --orange: #FBC66B;
+    --rouge: #FF8A8A;
+    --titre: 'Space Grotesk', 'Inter', sans-serif;
+}
+html { background: var(--fond); color-scheme: dark; }
+body {
+    background: var(--fond) !important;
+    color: var(--texte) !important;
+    font-family: 'Inter', 'Segoe UI', sans-serif !important;
+    padding: 0 !important;
+    -webkit-tap-highlight-color: transparent;
+}
+button, input, select, textarea { font-family: inherit; }
+
+/* ---------- Mise en page et onglets ---------- */
+.contenu-appli {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 24px 16px calc(104px + env(safe-area-inset-bottom));
+}
+.onglet { display: none; }
+.onglet.actif { display: block; animation: apparaitre .18s ease-out; }
+@keyframes apparaitre { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.titre-onglet {
+    font-family: var(--titre);
+    font-size: 28px;
+    font-weight: 700;
+    margin: 4px 56px 18px 2px;
+    color: var(--texte);
+    line-height: 1.15;
+}
+.sur-titre {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--discret);
+    margin-bottom: 4px;
+}
+
+.barre-onglets {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 950;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: end;
+    background: var(--barre);
+    border-top: 1px solid var(--trait);
+    padding: 8px 6px calc(10px + env(safe-area-inset-bottom));
+}
+.barre-onglets button {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    background: none; border: none; cursor: pointer;
+    color: var(--discret);
+    font-size: 11px; font-weight: 600;
+    padding: 4px 0; min-height: 48px;
+}
+.barre-onglets button.actif { color: var(--vert); font-weight: 800; }
+.barre-onglets .onglet-scanner { color: var(--texte); font-weight: 700; }
+.rond-scanner {
+    width: 56px; height: 56px; margin-top: -30px;
+    border-radius: 50%;
+    background: var(--vert); color: var(--fond);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 20px rgba(74,222,155,.28), 0 0 0 5px var(--barre);
+}
+.barre-onglets button:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; border-radius: 10px; }
+
+/* Le menu du bouton Scanner */
+.feuille-fond {
+    position: fixed; inset: 0; z-index: 10040;
+    background: rgba(5,8,10,.72);
+    display: flex; align-items: flex-end; justify-content: center;
+}
+.feuille {
+    width: 100%; max-width: 560px;
+    background: var(--carte);
+    border-radius: 22px 22px 0 0;
+    border-top: 1px solid var(--trait);
+    padding: 20px 16px calc(18px + env(safe-area-inset-bottom));
+    animation: monter .2s ease-out;
+}
+@keyframes monter { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+.feuille-titre { font-family: var(--titre); font-size: 20px; font-weight: 700; margin: 0 4px 14px; }
+.feuille-choix {
+    width: 100%; display: flex; align-items: center; gap: 14px; text-align: left;
+    background: var(--carte-2); border: 1px solid var(--trait); border-radius: 16px;
+    color: var(--texte); padding: 14px; margin-bottom: 10px; cursor: pointer;
+}
+.feuille-choix:active { background: var(--trait); }
+.feuille-icone {
+    flex: 0 0 44px; height: 44px; border-radius: 12px; background: var(--vert-doux);
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+}
+.feuille-texte { display: flex; flex-direction: column; gap: 3px; }
+.feuille-texte b { font-size: 15px; }
+.feuille-texte small { font-size: 12px; color: var(--discret); }
+.feuille-annuler {
+    width: 100%; background: none; border: none; color: var(--discret);
+    font-size: 15px; font-weight: 600; padding: 12px; cursor: pointer;
+}
+
+/* Bouton Mon compte */
+button[title="Mon compte"] {
+    top: 18px !important; right: 16px !important;
+    background: var(--carte) !important;
+    border: 1px solid var(--trait) !important;
+    box-shadow: none !important;
+}
+
+/* ---------- Les blocs existants ---------- */
+.card, .onglet .card {
+    background: var(--carte) !important;
+    border: 1px solid var(--trait) !important;
+    border-radius: 20px !important;
+    box-shadow: none !important;
+    margin-bottom: 14px !important;
+    color: var(--texte);
+}
+.collapsible {
+    color: var(--texte) !important;
+    border-bottom-color: var(--trait) !important;
+    font-family: var(--titre);
+    font-weight: 600 !important;
+}
+.collapsible::after { color: var(--discret) !important; }
+.item {
+    background: var(--carte-2) !important;
+    border-bottom: none !important;
+    border-radius: 14px !important;
+    color: var(--texte);
+}
+.qte-btn {
+    background: var(--barre) !important;
+    border: 1px solid var(--trait) !important;
+    color: var(--texte) !important;
+    border-radius: 10px !important;
+    width: 38px !important; height: 38px !important;
+}
+.qte-btn:active { background: var(--trait) !important; }
+.scan-zone {
+    background: var(--carte) !important;
+    border: 1px solid var(--trait) !important;
+    border-radius: 20px !important;
+}
+.scan-zone b { color: var(--texte) !important; }
+.loading { color: var(--discret) !important; }
+#recherche-container {
+    background: var(--fond) !important;
+    box-shadow: none !important;
+    padding: 0 0 12px !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+}
+#mon-filtre-texte {
+    background: var(--carte) !important;
+    border: 1px solid var(--trait) !important;
+    border-radius: 14px !important;
+    color: var(--texte) !important;
+    height: 48px;
+}
+#mon-filtre-texte:focus { border-color: var(--vert) !important; }
+#toast {
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .3s, opacity .3s !important;
+    bottom: calc(96px + env(safe-area-inset-bottom)) !important;
+    background: var(--texte) !important;
+    color: var(--fond) !important;
+    z-index: 20000 !important;
+}
+#modal-planning .modal-box { background: var(--carte) !important; color: var(--texte); }
+#ecran-auth { background: var(--fond) !important; }
+#bandeau-peremption {
+    background: #2E1A1C !important;
+    border: 1px solid #5A2A2E !important;
+    border-radius: 20px !important;
+    margin-bottom: 14px !important;
+}
+#bandeau-peremption b, #bandeau-peremption span { color: var(--rouge) !important; }
+#bandeau-peremption small { color: #E7B4B4 !important; }
+
+input, select, textarea {
+    background-color: var(--carte-2) !important;
+    color: var(--texte) !important;
+    border-color: var(--trait) !important;
+}
+input::placeholder, textarea::placeholder { color: #6E7C88 !important; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--vert); }
+input[type="file"] { background: none !important; }
+code { background: var(--carte-2) !important; color: var(--texte) !important; }
+hr { border-color: var(--trait); }
+
+/* ---------- Couleurs écrites directement dans les blocs ---------- */
+/* fonds blancs ou gris très clairs → cartes sombres */
+[style*="background:white"],
+[style*="background: white"],
+[style*="background-color:white"],
+[style*="background-color: white"],
+[style*="background:rgb(255, 255, 255)"],
+[style*="background: rgb(255, 255, 255)"],
+[style*="background-color:rgb(255, 255, 255)"],
+[style*="background-color: rgb(255, 255, 255)"],
+[style*="background:#fff"],
+[style*="background: #fff"],
+[style*="background-color:#fff"],
+[style*="background-color: #fff"],
+[style*="background:rgb(255, 255, 255)"],
+[style*="background: rgb(255, 255, 255)"],
+[style*="background-color:rgb(255, 255, 255)"],
+[style*="background-color: rgb(255, 255, 255)"],
+[style*="background:#ffffff"],
+[style*="background: #ffffff"],
+[style*="background-color:#ffffff"],
+[style*="background-color: #ffffff"],
+[style*="background:rgb(255, 255, 255)"],
+[style*="background: rgb(255, 255, 255)"],
+[style*="background-color:rgb(255, 255, 255)"],
+[style*="background-color: rgb(255, 255, 255)"],
+[style*="background:#f7fafc"],
+[style*="background: #f7fafc"],
+[style*="background-color:#f7fafc"],
+[style*="background-color: #f7fafc"],
+[style*="background:rgb(247, 250, 252)"],
+[style*="background: rgb(247, 250, 252)"],
+[style*="background-color:rgb(247, 250, 252)"],
+[style*="background-color: rgb(247, 250, 252)"],
+[style*="background:#fafafa"],
+[style*="background: #fafafa"],
+[style*="background-color:#fafafa"],
+[style*="background-color: #fafafa"],
+[style*="background:rgb(250, 250, 250)"],
+[style*="background: rgb(250, 250, 250)"],
+[style*="background-color:rgb(250, 250, 250)"],
+[style*="background-color: rgb(250, 250, 250)"],
+[style*="background:#f4f7f6"],
+[style*="background: #f4f7f6"],
+[style*="background-color:#f4f7f6"],
+[style*="background-color: #f4f7f6"],
+[style*="background:rgb(244, 247, 246)"],
+[style*="background: rgb(244, 247, 246)"],
+[style*="background-color:rgb(244, 247, 246)"],
+[style*="background-color: rgb(244, 247, 246)"],
+[style*="background:#f1f5f9"],
+[style*="background: #f1f5f9"],
+[style*="background-color:#f1f5f9"],
+[style*="background-color: #f1f5f9"],
+[style*="background:rgb(241, 245, 249)"],
+[style*="background: rgb(241, 245, 249)"],
+[style*="background-color:rgb(241, 245, 249)"],
+[style*="background-color: rgb(241, 245, 249)"] {
+    background: var(--carte) !important;
+}
+[style*="background:#edf2f7"],
+[style*="background: #edf2f7"],
+[style*="background-color:#edf2f7"],
+[style*="background-color: #edf2f7"],
+[style*="background:rgb(237, 242, 247)"],
+[style*="background: rgb(237, 242, 247)"],
+[style*="background-color:rgb(237, 242, 247)"],
+[style*="background-color: rgb(237, 242, 247)"],
+[style*="background:#e2e8f0"],
+[style*="background: #e2e8f0"],
+[style*="background-color:#e2e8f0"],
+[style*="background-color: #e2e8f0"],
+[style*="background:rgb(226, 232, 240)"],
+[style*="background: rgb(226, 232, 240)"],
+[style*="background-color:rgb(226, 232, 240)"],
+[style*="background-color: rgb(226, 232, 240)"],
+[style*="background:#f0f0f0"],
+[style*="background: #f0f0f0"],
+[style*="background-color:#f0f0f0"],
+[style*="background-color: #f0f0f0"],
+[style*="background:rgb(240, 240, 240)"],
+[style*="background: rgb(240, 240, 240)"],
+[style*="background-color:rgb(240, 240, 240)"],
+[style*="background-color: rgb(240, 240, 240)"],
+[style*="background:#eee"],
+[style*="background: #eee"],
+[style*="background-color:#eee"],
+[style*="background-color: #eee"],
+[style*="background:rgb(238, 238, 238)"],
+[style*="background: rgb(238, 238, 238)"],
+[style*="background-color:rgb(238, 238, 238)"],
+[style*="background-color: rgb(238, 238, 238)"] {
+    background: var(--carte-2) !important;
+}
+/* fonds teintés clairs → versions sombres de la même couleur */
+[style*="background:#f0fff4"],
+[style*="background: #f0fff4"],
+[style*="background-color:#f0fff4"],
+[style*="background-color: #f0fff4"],
+[style*="background:rgb(240, 255, 244)"],
+[style*="background: rgb(240, 255, 244)"],
+[style*="background-color:rgb(240, 255, 244)"],
+[style*="background-color: rgb(240, 255, 244)"],
+[style*="background:#c6f6d5"],
+[style*="background: #c6f6d5"],
+[style*="background-color:#c6f6d5"],
+[style*="background-color: #c6f6d5"],
+[style*="background:rgb(198, 246, 213)"],
+[style*="background: rgb(198, 246, 213)"],
+[style*="background-color:rgb(198, 246, 213)"],
+[style*="background-color: rgb(198, 246, 213)"],
+[style*="background:#e6fffa"],
+[style*="background: #e6fffa"],
+[style*="background-color:#e6fffa"],
+[style*="background-color: #e6fffa"],
+[style*="background:rgb(230, 255, 250)"],
+[style*="background: rgb(230, 255, 250)"],
+[style*="background-color:rgb(230, 255, 250)"],
+[style*="background-color: rgb(230, 255, 250)"] { background: var(--vert-doux) !important; }
+[style*="background:#fff5f5"],
+[style*="background: #fff5f5"],
+[style*="background-color:#fff5f5"],
+[style*="background-color: #fff5f5"],
+[style*="background:rgb(255, 245, 245)"],
+[style*="background: rgb(255, 245, 245)"],
+[style*="background-color:rgb(255, 245, 245)"],
+[style*="background-color: rgb(255, 245, 245)"],
+[style*="background:#fed7d7"],
+[style*="background: #fed7d7"],
+[style*="background-color:#fed7d7"],
+[style*="background-color: #fed7d7"],
+[style*="background:rgb(254, 215, 215)"],
+[style*="background: rgb(254, 215, 215)"],
+[style*="background-color:rgb(254, 215, 215)"],
+[style*="background-color: rgb(254, 215, 215)"] { background: #3A1C1F !important; }
+[style*="background:#fff8e1"],
+[style*="background: #fff8e1"],
+[style*="background-color:#fff8e1"],
+[style*="background-color: #fff8e1"],
+[style*="background:rgb(255, 248, 225)"],
+[style*="background: rgb(255, 248, 225)"],
+[style*="background-color:rgb(255, 248, 225)"],
+[style*="background-color: rgb(255, 248, 225)"],
+[style*="background:#fefcbf"],
+[style*="background: #fefcbf"],
+[style*="background-color:#fefcbf"],
+[style*="background-color: #fefcbf"],
+[style*="background:rgb(254, 252, 191)"],
+[style*="background: rgb(254, 252, 191)"],
+[style*="background-color:rgb(254, 252, 191)"],
+[style*="background-color: rgb(254, 252, 191)"],
+[style*="background:#fffaf0"],
+[style*="background: #fffaf0"],
+[style*="background-color:#fffaf0"],
+[style*="background-color: #fffaf0"],
+[style*="background:rgb(255, 250, 240)"],
+[style*="background: rgb(255, 250, 240)"],
+[style*="background-color:rgb(255, 250, 240)"],
+[style*="background-color: rgb(255, 250, 240)"],
+[style*="background:#feebc8"],
+[style*="background: #feebc8"],
+[style*="background-color:#feebc8"],
+[style*="background-color: #feebc8"],
+[style*="background:rgb(254, 235, 200)"],
+[style*="background: rgb(254, 235, 200)"],
+[style*="background-color:rgb(254, 235, 200)"],
+[style*="background-color: rgb(254, 235, 200)"] { background: #3A2A10 !important; }
+[style*="background:#e9d8fd"],
+[style*="background: #e9d8fd"],
+[style*="background-color:#e9d8fd"],
+[style*="background-color: #e9d8fd"],
+[style*="background:rgb(233, 216, 253)"],
+[style*="background: rgb(233, 216, 253)"],
+[style*="background-color:rgb(233, 216, 253)"],
+[style*="background-color: rgb(233, 216, 253)"],
+[style*="background:#faf5ff"],
+[style*="background: #faf5ff"],
+[style*="background-color:#faf5ff"],
+[style*="background-color: #faf5ff"],
+[style*="background:rgb(250, 245, 255)"],
+[style*="background: rgb(250, 245, 255)"],
+[style*="background-color:rgb(250, 245, 255)"],
+[style*="background-color: rgb(250, 245, 255)"] { background: #2A2140 !important; }
+[style*="background:#bee3f8"],
+[style*="background: #bee3f8"],
+[style*="background-color:#bee3f8"],
+[style*="background-color: #bee3f8"],
+[style*="background:rgb(190, 227, 248)"],
+[style*="background: rgb(190, 227, 248)"],
+[style*="background-color:rgb(190, 227, 248)"],
+[style*="background-color: rgb(190, 227, 248)"],
+[style*="background:#ebf8ff"],
+[style*="background: #ebf8ff"],
+[style*="background-color:#ebf8ff"],
+[style*="background-color: #ebf8ff"],
+[style*="background:rgb(235, 248, 255)"],
+[style*="background: rgb(235, 248, 255)"],
+[style*="background-color:rgb(235, 248, 255)"],
+[style*="background-color: rgb(235, 248, 255)"],
+[style*="background:#e3f2fd"],
+[style*="background: #e3f2fd"],
+[style*="background-color:#e3f2fd"],
+[style*="background-color: #e3f2fd"],
+[style*="background:rgb(227, 242, 253)"],
+[style*="background: rgb(227, 242, 253)"],
+[style*="background-color:rgb(227, 242, 253)"],
+[style*="background-color: rgb(227, 242, 253)"] { background: #16283A !important; }
+
+/* textes gris foncé → clairs */
+[style*=" color:#2d3748"],
+[style*=";color:#2d3748"],
+[style*=" color: #2d3748"],
+[style*=";color: #2d3748"],
+[style^="color:#2d3748"],
+[style^="color: #2d3748"],
+[style*=" color:rgb(45, 55, 72)"],
+[style*=";color:rgb(45, 55, 72)"],
+[style*=" color: rgb(45, 55, 72)"],
+[style*=";color: rgb(45, 55, 72)"],
+[style^="color:rgb(45, 55, 72)"],
+[style^="color: rgb(45, 55, 72)"],
+[style*=" color:#333"],
+[style*=";color:#333"],
+[style*=" color: #333"],
+[style*=";color: #333"],
+[style^="color:#333"],
+[style^="color: #333"],
+[style*=" color:rgb(51, 51, 51)"],
+[style*=";color:rgb(51, 51, 51)"],
+[style*=" color: rgb(51, 51, 51)"],
+[style*=";color: rgb(51, 51, 51)"],
+[style^="color:rgb(51, 51, 51)"],
+[style^="color: rgb(51, 51, 51)"],
+[style*=" color:#333333"],
+[style*=";color:#333333"],
+[style*=" color: #333333"],
+[style*=";color: #333333"],
+[style^="color:#333333"],
+[style^="color: #333333"],
+[style*=" color:rgb(51, 51, 51)"],
+[style*=";color:rgb(51, 51, 51)"],
+[style*=" color: rgb(51, 51, 51)"],
+[style*=";color: rgb(51, 51, 51)"],
+[style^="color:rgb(51, 51, 51)"],
+[style^="color: rgb(51, 51, 51)"],
+[style*=" color:#1a202c"],
+[style*=";color:#1a202c"],
+[style*=" color: #1a202c"],
+[style*=";color: #1a202c"],
+[style^="color:#1a202c"],
+[style^="color: #1a202c"],
+[style*=" color:rgb(26, 32, 44)"],
+[style*=";color:rgb(26, 32, 44)"],
+[style*=" color: rgb(26, 32, 44)"],
+[style*=";color: rgb(26, 32, 44)"],
+[style^="color:rgb(26, 32, 44)"],
+[style^="color: rgb(26, 32, 44)"],
+[style*=" color:#4a5568"],
+[style*=";color:#4a5568"],
+[style*=" color: #4a5568"],
+[style*=";color: #4a5568"],
+[style^="color:#4a5568"],
+[style^="color: #4a5568"],
+[style*=" color:rgb(74, 85, 104)"],
+[style*=";color:rgb(74, 85, 104)"],
+[style*=" color: rgb(74, 85, 104)"],
+[style*=";color: rgb(74, 85, 104)"],
+[style^="color:rgb(74, 85, 104)"],
+[style^="color: rgb(74, 85, 104)"],
+[style*=" color:#555"],
+[style*=";color:#555"],
+[style*=" color: #555"],
+[style*=";color: #555"],
+[style^="color:#555"],
+[style^="color: #555"],
+[style*=" color:rgb(85, 85, 85)"],
+[style*=";color:rgb(85, 85, 85)"],
+[style*=" color: rgb(85, 85, 85)"],
+[style*=";color: rgb(85, 85, 85)"],
+[style^="color:rgb(85, 85, 85)"],
+[style^="color: rgb(85, 85, 85)"] {
+    color: var(--texte-2) !important;
+}
+[style*=" color:#718096"],
+[style*=";color:#718096"],
+[style*=" color: #718096"],
+[style*=";color: #718096"],
+[style^="color:#718096"],
+[style^="color: #718096"],
+[style*=" color:rgb(113, 128, 150)"],
+[style*=";color:rgb(113, 128, 150)"],
+[style*=" color: rgb(113, 128, 150)"],
+[style*=";color: rgb(113, 128, 150)"],
+[style^="color:rgb(113, 128, 150)"],
+[style^="color: rgb(113, 128, 150)"],
+[style*=" color:#888"],
+[style*=";color:#888"],
+[style*=" color: #888"],
+[style*=";color: #888"],
+[style^="color:#888"],
+[style^="color: #888"],
+[style*=" color:rgb(136, 136, 136)"],
+[style*=";color:rgb(136, 136, 136)"],
+[style*=" color: rgb(136, 136, 136)"],
+[style*=";color: rgb(136, 136, 136)"],
+[style^="color:rgb(136, 136, 136)"],
+[style^="color: rgb(136, 136, 136)"],
+[style*=" color:#999"],
+[style*=";color:#999"],
+[style*=" color: #999"],
+[style*=";color: #999"],
+[style^="color:#999"],
+[style^="color: #999"],
+[style*=" color:rgb(153, 153, 153)"],
+[style*=";color:rgb(153, 153, 153)"],
+[style*=" color: rgb(153, 153, 153)"],
+[style*=";color: rgb(153, 153, 153)"],
+[style^="color:rgb(153, 153, 153)"],
+[style^="color: rgb(153, 153, 153)"],
+[style*=" color:#a0aec0"],
+[style*=";color:#a0aec0"],
+[style*=" color: #a0aec0"],
+[style*=";color: #a0aec0"],
+[style^="color:#a0aec0"],
+[style^="color: #a0aec0"],
+[style*=" color:rgb(160, 174, 192)"],
+[style*=";color:rgb(160, 174, 192)"],
+[style*=" color: rgb(160, 174, 192)"],
+[style*=";color: rgb(160, 174, 192)"],
+[style^="color:rgb(160, 174, 192)"],
+[style^="color: rgb(160, 174, 192)"],
+[style*=" color:#aaa"],
+[style*=";color:#aaa"],
+[style*=" color: #aaa"],
+[style*=";color: #aaa"],
+[style^="color:#aaa"],
+[style^="color: #aaa"],
+[style*=" color:rgb(170, 170, 170)"],
+[style*=";color:rgb(170, 170, 170)"],
+[style*=" color: rgb(170, 170, 170)"],
+[style*=";color: rgb(170, 170, 170)"],
+[style^="color:rgb(170, 170, 170)"],
+[style^="color: rgb(170, 170, 170)"],
+[style*=" color:#666"],
+[style*=";color:#666"],
+[style*=" color: #666"],
+[style*=";color: #666"],
+[style^="color:#666"],
+[style^="color: #666"],
+[style*=" color:rgb(102, 102, 102)"],
+[style*=";color:rgb(102, 102, 102)"],
+[style*=" color: rgb(102, 102, 102)"],
+[style*=";color: rgb(102, 102, 102)"],
+[style^="color:rgb(102, 102, 102)"],
+[style^="color: rgb(102, 102, 102)"] {
+    color: var(--discret) !important;
+}
+/* textes de couleur foncée → teintes lisibles sur fond sombre */
+[style*=" color:#c53030"],
+[style*=";color:#c53030"],
+[style*=" color: #c53030"],
+[style*=";color: #c53030"],
+[style^="color:#c53030"],
+[style^="color: #c53030"],
+[style*=" color:rgb(197, 48, 48)"],
+[style*=";color:rgb(197, 48, 48)"],
+[style*=" color: rgb(197, 48, 48)"],
+[style*=";color: rgb(197, 48, 48)"],
+[style^="color:rgb(197, 48, 48)"],
+[style^="color: rgb(197, 48, 48)"],
+[style*=" color:#9b2c2c"],
+[style*=";color:#9b2c2c"],
+[style*=" color: #9b2c2c"],
+[style*=";color: #9b2c2c"],
+[style^="color:#9b2c2c"],
+[style^="color: #9b2c2c"],
+[style*=" color:rgb(155, 44, 44)"],
+[style*=";color:rgb(155, 44, 44)"],
+[style*=" color: rgb(155, 44, 44)"],
+[style*=";color: rgb(155, 44, 44)"],
+[style^="color:rgb(155, 44, 44)"],
+[style^="color: rgb(155, 44, 44)"],
+[style*=" color:#e53e3e"],
+[style*=";color:#e53e3e"],
+[style*=" color: #e53e3e"],
+[style*=";color: #e53e3e"],
+[style^="color:#e53e3e"],
+[style^="color: #e53e3e"],
+[style*=" color:rgb(229, 62, 62)"],
+[style*=";color:rgb(229, 62, 62)"],
+[style*=" color: rgb(229, 62, 62)"],
+[style*=";color: rgb(229, 62, 62)"],
+[style^="color:rgb(229, 62, 62)"],
+[style^="color: rgb(229, 62, 62)"],
+[style*=" color:#a0616a"],
+[style*=";color:#a0616a"],
+[style*=" color: #a0616a"],
+[style*=";color: #a0616a"],
+[style^="color:#a0616a"],
+[style^="color: #a0616a"],
+[style*=" color:rgb(160, 97, 106)"],
+[style*=";color:rgb(160, 97, 106)"],
+[style*=" color: rgb(160, 97, 106)"],
+[style*=";color: rgb(160, 97, 106)"],
+[style^="color:rgb(160, 97, 106)"],
+[style^="color: rgb(160, 97, 106)"] { color: var(--rouge) !important; }
+[style*=" color:#2f855a"],
+[style*=";color:#2f855a"],
+[style*=" color: #2f855a"],
+[style*=";color: #2f855a"],
+[style^="color:#2f855a"],
+[style^="color: #2f855a"],
+[style*=" color:rgb(47, 133, 90)"],
+[style*=";color:rgb(47, 133, 90)"],
+[style*=" color: rgb(47, 133, 90)"],
+[style*=";color: rgb(47, 133, 90)"],
+[style^="color:rgb(47, 133, 90)"],
+[style^="color: rgb(47, 133, 90)"],
+[style*=" color:#276749"],
+[style*=";color:#276749"],
+[style*=" color: #276749"],
+[style*=";color: #276749"],
+[style^="color:#276749"],
+[style^="color: #276749"],
+[style*=" color:rgb(39, 103, 73)"],
+[style*=";color:rgb(39, 103, 73)"],
+[style*=" color: rgb(39, 103, 73)"],
+[style*=";color: rgb(39, 103, 73)"],
+[style^="color:rgb(39, 103, 73)"],
+[style^="color: rgb(39, 103, 73)"],
+[style*=" color:#38a169"],
+[style*=";color:#38a169"],
+[style*=" color: #38a169"],
+[style*=";color: #38a169"],
+[style^="color:#38a169"],
+[style^="color: #38a169"],
+[style*=" color:rgb(56, 161, 105)"],
+[style*=";color:rgb(56, 161, 105)"],
+[style*=" color: rgb(56, 161, 105)"],
+[style*=";color: rgb(56, 161, 105)"],
+[style^="color:rgb(56, 161, 105)"],
+[style^="color: rgb(56, 161, 105)"],
+[style*=" color:#48bb78"],
+[style*=";color:#48bb78"],
+[style*=" color: #48bb78"],
+[style*=";color: #48bb78"],
+[style^="color:#48bb78"],
+[style^="color: #48bb78"],
+[style*=" color:rgb(72, 187, 120)"],
+[style*=";color:rgb(72, 187, 120)"],
+[style*=" color: rgb(72, 187, 120)"],
+[style*=";color: rgb(72, 187, 120)"],
+[style^="color:rgb(72, 187, 120)"],
+[style^="color: rgb(72, 187, 120)"] { color: var(--vert) !important; }
+[style*=" color:#553c9a"],
+[style*=";color:#553c9a"],
+[style*=" color: #553c9a"],
+[style*=";color: #553c9a"],
+[style^="color:#553c9a"],
+[style^="color: #553c9a"],
+[style*=" color:rgb(85, 60, 154)"],
+[style*=";color:rgb(85, 60, 154)"],
+[style*=" color: rgb(85, 60, 154)"],
+[style*=";color: rgb(85, 60, 154)"],
+[style^="color:rgb(85, 60, 154)"],
+[style^="color: rgb(85, 60, 154)"],
+[style*=" color:#6b46c1"],
+[style*=";color:#6b46c1"],
+[style*=" color: #6b46c1"],
+[style*=";color: #6b46c1"],
+[style^="color:#6b46c1"],
+[style^="color: #6b46c1"],
+[style*=" color:rgb(107, 70, 193)"],
+[style*=";color:rgb(107, 70, 193)"],
+[style*=" color: rgb(107, 70, 193)"],
+[style*=";color: rgb(107, 70, 193)"],
+[style^="color:rgb(107, 70, 193)"],
+[style^="color: rgb(107, 70, 193)"],
+[style*=" color:#805ad5"],
+[style*=";color:#805ad5"],
+[style*=" color: #805ad5"],
+[style*=";color: #805ad5"],
+[style^="color:#805ad5"],
+[style^="color: #805ad5"],
+[style*=" color:rgb(128, 90, 213)"],
+[style*=";color:rgb(128, 90, 213)"],
+[style*=" color: rgb(128, 90, 213)"],
+[style*=";color: rgb(128, 90, 213)"],
+[style^="color:rgb(128, 90, 213)"],
+[style^="color: rgb(128, 90, 213)"] { color: #C4B5FD !important; }
+[style*=" color:#2c5282"],
+[style*=";color:#2c5282"],
+[style*=" color: #2c5282"],
+[style*=";color: #2c5282"],
+[style^="color:#2c5282"],
+[style^="color: #2c5282"],
+[style*=" color:rgb(44, 82, 130)"],
+[style*=";color:rgb(44, 82, 130)"],
+[style*=" color: rgb(44, 82, 130)"],
+[style*=";color: rgb(44, 82, 130)"],
+[style^="color:rgb(44, 82, 130)"],
+[style^="color: rgb(44, 82, 130)"],
+[style*=" color:#3182ce"],
+[style*=";color:#3182ce"],
+[style*=" color: #3182ce"],
+[style*=";color: #3182ce"],
+[style^="color:#3182ce"],
+[style^="color: #3182ce"],
+[style*=" color:rgb(49, 130, 206)"],
+[style*=";color:rgb(49, 130, 206)"],
+[style*=" color: rgb(49, 130, 206)"],
+[style*=";color: rgb(49, 130, 206)"],
+[style^="color:rgb(49, 130, 206)"],
+[style^="color: rgb(49, 130, 206)"],
+[style*=" color:#1a73e8"],
+[style*=";color:#1a73e8"],
+[style*=" color: #1a73e8"],
+[style*=";color: #1a73e8"],
+[style^="color:#1a73e8"],
+[style^="color: #1a73e8"],
+[style*=" color:rgb(26, 115, 232)"],
+[style*=";color:rgb(26, 115, 232)"],
+[style*=" color: rgb(26, 115, 232)"],
+[style*=";color: rgb(26, 115, 232)"],
+[style^="color:rgb(26, 115, 232)"],
+[style^="color: rgb(26, 115, 232)"] { color: #93C5FD !important; }
+[style*=" color:#975a16"],
+[style*=";color:#975a16"],
+[style*=" color: #975a16"],
+[style*=";color: #975a16"],
+[style^="color:#975a16"],
+[style^="color: #975a16"],
+[style*=" color:rgb(151, 90, 22)"],
+[style*=";color:rgb(151, 90, 22)"],
+[style*=" color: rgb(151, 90, 22)"],
+[style*=";color: rgb(151, 90, 22)"],
+[style^="color:rgb(151, 90, 22)"],
+[style^="color: rgb(151, 90, 22)"],
+[style*=" color:#c05621"],
+[style*=";color:#c05621"],
+[style*=" color: #c05621"],
+[style*=";color: #c05621"],
+[style^="color:#c05621"],
+[style^="color: #c05621"],
+[style*=" color:rgb(192, 86, 33)"],
+[style*=";color:rgb(192, 86, 33)"],
+[style*=" color: rgb(192, 86, 33)"],
+[style*=";color: rgb(192, 86, 33)"],
+[style^="color:rgb(192, 86, 33)"],
+[style^="color: rgb(192, 86, 33)"],
+[style*=" color:#dd6b20"],
+[style*=";color:#dd6b20"],
+[style*=" color: #dd6b20"],
+[style*=";color: #dd6b20"],
+[style^="color:#dd6b20"],
+[style^="color: #dd6b20"],
+[style*=" color:rgb(221, 107, 32)"],
+[style*=";color:rgb(221, 107, 32)"],
+[style*=" color: rgb(221, 107, 32)"],
+[style*=";color: rgb(221, 107, 32)"],
+[style^="color:rgb(221, 107, 32)"],
+[style^="color: rgb(221, 107, 32)"] { color: var(--orange) !important; }
+
+/* bordures claires → trait sombre */
+[style*="solid #cbd5e0"],
+[style*="solid #e2e8f0"],
+[style*="solid #ddd"],
+[style*="solid #ccc"],
+[style*="solid #eee"],
+[style*="solid #f0f0f0"],
+[style*="solid #edf2f7"],
+[style*="dashed #cbd5e0"] {
+    border-color: var(--trait) !important;
+}
+
+/* Les gros boutons colorés : coins plus doux, sans changer leur couleur */
+.card button[style*="width:100%"], .scan-zone .btn { border-radius: 14px !important; }
+
+#toast.show { opacity: 1; }
+
+/* Onglet Courses : la liste est toujours ouverte */
+#onglet-courses .collapsible { pointer-events: none; }
+#onglet-courses .collapsible::after { display: none; }
+#onglet-courses .content { max-height: none !important; padding: 15px !important; overflow: visible; }
