@@ -7,7 +7,10 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 
-    <link rel="stylesheet" href="style.css?v=20261129d">
+    <meta name="theme-color" content="#0F1419">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap">
+    <link rel="stylesheet" href="style.css?v=20261129e">
 </head>
 <body>
 
@@ -64,12 +67,15 @@
       <code id="compte-code" style="font-size:18px; letter-spacing:2px; background:#edf2f7; padding:6px 10px; border-radius:8px;"></code>
       <button onclick="copierCodeFoyer()" style="border:none; background:#edf2f7; border-radius:8px; padding:8px 10px; cursor:pointer;">📋</button>
     </div>
-    <p style="margin:16px 0 0; color:#a0aec0; font-size:12px; text-align:center;">Version du 29/11/2026 (d)</p>
+    <p style="margin:16px 0 0; color:#a0aec0; font-size:12px; text-align:center;">Version du 29/11/2026 (e)</p>
     <button onclick="seDeconnecter()" style="width:100%; border:none; border-radius:12px; padding:14px; cursor:pointer; font-size:15px; font-weight:bold; color:white; margin-bottom:10px; background:#e53e3e; margin-top:20px;">Se déconnecter</button>
     <button onclick="fermerMonCompte()" style="width:100%; border:none; border-radius:12px; padding:14px; cursor:pointer; font-size:15px; font-weight:bold; color:white; margin-bottom:10px; background:#a0aec0; margin-bottom:0;">Fermer</button>
   </div>
 </div>
 
+<main class="contenu-appli">
+<section class="onglet" id="onglet-accueil" data-onglet="accueil">
+<h1 class="titre-onglet"><span id="salut-date" class="sur-titre"></span>Bonjour</h1>
 <div id="bandeau-peremption" style="display:none; background:linear-gradient(135deg,#fff5f5,#fed7d7); border:2px solid #fc8181; border-radius:15px; padding:15px; margin-bottom:12px; cursor:pointer;"
      onclick="basculerDetailsPeremption()">
 
@@ -109,62 +115,7 @@
             style="background:#2d3748; color:white; border:none; border-radius:12px; padding:14px; cursor:pointer; font-size:14px; font-weight:bold; width:100%;">
         🗑️ MODE POUBELLE (scan continu)
     </button>
-	<div id="modal-quantite" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10000; flex-direction:column; align-items:center; justify-content:center;">
-    <div style="width:92%; max-width:420px; background:white; border-radius:20px; padding:25px;">
-
-        <div style="text-align:center; margin-bottom:20px;">
-            <div style="font-size:40px;">📦</div>
-            <b style="font-size:18px; color:#2d3748; display:block; margin-top:8px;" id="produit-quantite">
-                —
-            </b>
-            <p style="font-size:14px; color:#38a169; margin:6px 0 0 0; font-weight:bold;" id="stock-actuel">
-                En stock : —
-            </p>
-        </div>
-
-        <p style="font-size:14px; color:#4a5568; font-weight:bold; text-align:center; margin-bottom:15px;">
-            Combien retirer ?
-        </p>
-
-        <!-- Boutons rapides -->
-        <div style="display:flex; gap:10px; margin-bottom:12px;">
-            <button onclick="validerQuantiteRetrait(1)"
-                    style="flex:2; background:#3182ce; color:white; border:none; border-radius:12px; padding:18px; cursor:pointer; font-size:20px; font-weight:bold;">
-                −1
-            </button>
-            <button onclick="validerQuantiteRetraitTout()"
-                    style="flex:1; background:#e53e3e; color:white; border:none; border-radius:12px; padding:18px; cursor:pointer; font-size:15px; font-weight:bold;"
-                    id="btn-tout-retirer">
-                🗑️ TOUT (—)
-            </button>
-        </div>
-
-        <!-- Quantité personnalisée -->
-        <div style="display:flex; gap:10px; margin-bottom:15px; align-items:center;">
-            <input type="number" id="input-qte-retrait" value="2" min="1"
-                   style="flex:1; padding:14px; border:2px solid #cbd5e0; border-radius:12px; font-size:16px; text-align:center;">
-            <button onclick="validerQuantiteRetraitPerso()"
-                    style="flex:1; background:#38a169; color:white; border:none; border-radius:12px; padding:14px; cursor:pointer; font-size:14px; font-weight:bold;">
-                ✅ Retirer
-            </button>
-        </div>
-		 <button onclick="marquerEntame()"
-                style="width:100%; background:#ed8936; color:white; border:none; border-radius:12px; padding:15px; cursor:pointer; font-size:15px; font-weight:bold; margin-bottom:12px;">
-            ⚠️ MARQUER COMME ENTAMÉ
-        </button>
-
-        <button onclick="mauvaisProduitPoubelle()"
-                style="width:100%; background:white; color:#dd6b20; border:2px solid #dd6b20; border-radius:12px; padding:13px; cursor:pointer; font-size:14px; font-weight:bold; margin-bottom:8px;">
-            ✏️ Ce n'est pas ce produit
-        </button>
-
-        <button onclick="annulerQuantiteRetrait()"
-                style="width:100%; background:#718096; color:white; border:none; border-radius:12px; padding:13px; cursor:pointer; font-size:14px;">
-            ✕ Annuler
-        </button>
-    </div>
-</div>
-    <p style="font-size:11px; color:#888; margin:8px 0 0 0; text-align:center;">
+	    <p style="font-size:11px; color:#888; margin:8px 0 0 0; text-align:center;">
         Passe les emballages devant la caméra
     </p>
 </div>
@@ -177,65 +128,6 @@
         Scanne le code-barres puis la date au rangement des courses
     </p>
 </div>
-<div class="card" style="padding:15px; border:2px solid #38a169;">
-    <button onclick="ouvrirEconomies()"
-            style="background:linear-gradient(135deg,#38a169,#2f855a); color:white; border:none; border-radius:12px; padding:16px; cursor:pointer; font-size:15px; font-weight:bold; width:100%;">
-        🗑️ MON GASPILLAGE
-    </button>
-    <p style="font-size:11px; color:#888; margin:8px 0 0 0; text-align:center;" id="apercu-economies">
-        Chargement...
-    </p>
-</div>
-
-<!-- 2. MODALE ÉCONOMIES — avant </body> -->
-<div id="modal-economies" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; flex-direction:column; align-items:center; justify-content:flex-start; overflow-y:auto; padding:20px 0;">
-    <div style="width:94%; max-width:480px;">
-
-        <div style="background:linear-gradient(135deg,#38a169,#2f855a); border-radius:20px 20px 0 0; padding:25px; text-align:center; color:white;">
-            <div style="font-size:42px;">🗑️</div>
-            <b style="font-size:19px; display:block; margin-top:8px;">Ton gaspillage</b>
-            <p style="font-size:12px; opacity:0.85; margin:6px 0 0 0;">
-                Ce qui a été jeté, pour en jeter moins
-            </p>
-        </div>
-        <div id="contenu-economies" style="background:#f7fafc; padding:18px;">
-            <p style="text-align:center; color:#a0aec0; font-size:13px;">Chargement...</p>
-        </div>
-
-        <div style="background:white; border-radius:0 0 20px 20px; padding:20px;">
-            <button onclick="fermerEconomies()"
-                    style="width:100%; background:#718096; color:white; border:none; border-radius:12px; padding:14px; cursor:pointer; font-size:15px; font-weight:bold;">
-                &#10005; FERMER
-            </button>
-        </div>
-    </div>
-</div>
-<div id="modal-verif-packs" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10000; flex-direction:column; align-items:center; justify-content:flex-start; overflow-y:auto; padding:20px 0;">
-    <div style="width:94%; max-width:480px;">
-
-        <div style="background:white; border-radius:20px 20px 0 0; padding:20px; text-align:center;">
-            <div style="font-size:36px;">📦</div>
-            <b style="font-size:17px; color:#2d3748; display:block; margin-top:8px;">
-                Vérification des quantités
-            </b>
-            <p style="font-size:12px; color:#718096; margin:6px 0 0 0;">
-                Quantités lues sur le ticket et produits en pack — vérifie avant de valider
-            </p>
-        </div>
-
-        <div id="liste-verif-packs" style="background:#f7fafc; padding:15px; max-height:60vh; overflow-y:auto;">
-            <!-- Rempli dynamiquement -->
-        </div>
-
-        <div style="background:white; border-radius:0 0 20px 20px; padding:20px;">
-            <button onclick="validerVerifPacks()"
-                    style="width:100%; background:#38a169; color:white; border:none; border-radius:12px; padding:16px; cursor:pointer; font-size:16px; font-weight:bold;">
-                ✅ VALIDER L'INVENTAIRE
-            </button>
-        </div>
-    </div>
-</div>
-<!-- SCAN TICKET -->
 <div class="scan-zone">
     <b style="color:var(--accent)">🧾 ENTRÉE DE COURSES</b>
     <div style="display:flex; gap:10px; margin-top:10px;">
@@ -254,6 +146,120 @@
 </div>
 
 
+<div class="card" style="padding:15px; border:2px solid #38a169;">
+    <button onclick="ouvrirEconomies()"
+            style="background:linear-gradient(135deg,#38a169,#2f855a); color:white; border:none; border-radius:12px; padding:16px; cursor:pointer; font-size:15px; font-weight:bold; width:100%;">
+        🗑️ MON GASPILLAGE
+    </button>
+    <p style="font-size:11px; color:#888; margin:8px 0 0 0; text-align:center;" id="apercu-economies">
+        Chargement...
+    </p>
+</div>
+
+<!-- 2. MODALE ÉCONOMIES — avant </body> -->
+</section>
+<section class="onglet" id="onglet-stock" data-onglet="stock">
+<h1 class="titre-onglet">Stock</h1>
+<div id="recherche-container">
+    <input type="text" id="mon-filtre-texte" list="liste-suggestions"
+           oninput="rechercherArticle()"
+           placeholder="🔍 Tapez le nom d'un article..."
+           autocomplete="off">
+    <datalist id="liste-suggestions"></datalist>
+</div>
+
+<!-- AJOUT MANUEL -->
+<button id="btn-supprimer-selection"
+        onclick="supprimerSelection()"
+        style="display:none; width:100%; background:#e53e3e; color:white; border:none; border-radius:10px; padding:12px; cursor:pointer; font-weight:bold; font-size:14px; margin:10px 0;">
+    🗑️ Supprimer la sélection
+</button>
+
+<!-- CONSOMMABLES -->
+<div class="card" style="padding:15px; border:1px solid #ddd;">
+    <b style="font-size:14px;">➕ AJOUT MANUEL</b>
+    <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
+        <input type="text" id="add-nom" placeholder="Nom de l'article" 
+               style="padding:10px; border-radius:8px; border:1px solid #ccc; font-size:14px;"
+               onkeypress="if(event.key==='Enter') ajouterManuel()">
+        <div style="display:flex; gap:5px;">
+            <select id="add-emplacement" style="flex:1; padding:10px; border-radius:8px; border:1px solid #ccc;">
+                <option value="FRIGO">🥦 Frigo</option>
+                <option value="PLACARD">🍝 Placard</option>
+                <option value="CONGELATEUR">❄️ Congélo</option>
+                <option value="ANIMAUX">🐾 Animaux</option>
+                <option value="SALLE_DE_BAIN">🚿 Salle de Bain</option>
+                <option value="AUTRES">📦 Autres</option>
+            </select>
+            <input type="number" id="add-qte" value="1" min="1"
+                   style="width:60px; padding:10px; border-radius:8px; border:1px solid #ccc; text-align:center;">
+            <button onclick="ajouterManuel()" class="btn btn-mur" style="width:auto; padding:10px 15px; margin:0;">✅</button>
+        </div>
+    </div>
+</div>
+
+<!-- LISTE DE COURSES -->
+<div class="card"><button class="collapsible">🥦 FRIGO</button><div class="content"><div id="list-Frigo" class="loading">Chargement...</div></div></div>
+<div class="card"><button class="collapsible">❄️ CONGÉLATEUR</button><div class="content"><div id="list-Congélateur"></div></div></div>
+<div class="card"><button class="collapsible">🍝 PLACARD</button><div class="content"><div id="list-Placard"></div></div></div>
+<div class="card" style="border-left:8px solid var(--animaux);"><button class="collapsible">🐾 ANIMAUX</button><div class="content"><div id="list-Animaux"></div></div></div>
+<div class="card" style="border-left:8px solid #00838f;"><button class="collapsible">🚿 SALLE DE BAIN</button><div class="content"><div id="list-SalleBain"></div></div></div>
+<div class="card" style="border-left:8px solid #718096;"><button class="collapsible">📦 AUTRES & DIVERS</button><div class="content"><div id="list-Autres"></div></div></div>
+
+<!-- GRIMOIRE -->
+<div class="card" style="padding:14px; border:2px solid #3182ce;">
+    <div style="font-size:13px; font-weight:bold; color:#2c5282; margin-bottom:3px;">
+        🥛 Consommables
+    </div>
+    <div style="font-size:11px; color:#718096; margin-bottom:10px;">
+        Pas comptés — suivis au rythme de tes achats.
+    </div>
+    <div id="liste-consommables"></div>
+</div>
+<!-- INVENTAIRE PAR EMPLACEMENT -->
+<div class="card" style="border-left:8px solid #38a169;">
+    <button class="collapsible">
+        🍱 ANTI-GASPI : TUPPS & RESTES
+        <span id="badge-danger" style="background:#e53e3e; color:white; border-radius:50%; padding:2px 8px; font-size:0.8em; margin-left:10px; display:none;">0</span>
+    </button>
+    <div class="content">
+        <div style="background:#f0fff4; padding:12px; border-radius:10px; margin:10px 0; border:1px solid #c6f6d5;">
+            <p style="margin:0 0 10px 0; font-size:0.9em; color:#2f855a; font-weight:bold;">📝 Noter un reste :</p>
+            <div style="display:flex; gap:5px;">
+                <input type="text" id="nomTup" placeholder="Ex: Reste de Lasagnes"
+                       style="flex:1; padding:10px; border:1px solid #98e6ad; border-radius:8px;"
+                       onkeypress="if(event.key==='Enter') ajouterTup()">
+                <button onclick="ajouterTup()" style="background:#38a169; color:white; border:none; border-radius:8px; padding:0 15px; cursor:pointer; font-weight:bold;">OK</button>
+            </div>
+        </div>
+        <div id="listeTups"></div>
+    </div>
+</div>
+
+<!-- PLANNING -->
+<div class="card" style="padding:15px; border:2px solid #805ad5;">
+    <button onclick="classerRolesManquants()"
+            style="background:#805ad5; color:white; border:none; border-radius:10px; padding:12px; cursor:pointer; font-size:13px; font-weight:bold; width:100%;">
+        🏷️ Classer les produits non catégorisés
+    </button>
+    <div id="statut-roles" style="text-align:center; margin-top:8px; font-size:12px; min-height:18px;"></div>
+</div>
+
+<!-- ANTI-GASPI -->
+<div class="card" style="padding:15px; border:2px solid #805ad5;">
+    <button onclick="ouvrirHistoriqueScans()"
+            style="background:#805ad5; color:white; border:none; border-radius:12px; padding:14px; cursor:pointer; font-size:14px; font-weight:bold; width:100%;">
+        📜 HISTORIQUE DES SCANS
+    </button>
+    <p style="font-size:11px; color:#888; margin:8px 0 0 0; text-align:center;">
+        Quand ai-je consommé quoi ?
+    </p>
+</div>
+
+<!-- 2. MODALE HISTORIQUE — avant </body> -->
+</section>
+<section class="onglet" id="onglet-chef" data-onglet="chef">
+<h1 class="titre-onglet">Le chef</h1>
 <div class="card" style="padding:15px; background:#fff8e1; border:2px solid #ff9800;">
 
     <b style="color:#ff9800; font-size:15px;">👨‍🍳 LE CHEF</b>
@@ -338,17 +344,158 @@
 
     <div id="statut-chef" style="text-align:center; margin-top:8px; font-size:12px; font-weight:bold; min-height:18px; color:#ff9800;"></div>
 </div>
-<div class="card" style="padding:15px; border:2px solid #805ad5;">
-    <button onclick="ouvrirHistoriqueScans()"
-            style="background:#805ad5; color:white; border:none; border-radius:12px; padding:14px; cursor:pointer; font-size:14px; font-weight:bold; width:100%;">
-        📜 HISTORIQUE DES SCANS
-    </button>
-    <p style="font-size:11px; color:#888; margin:8px 0 0 0; text-align:center;">
-        Quand ai-je consommé quoi ?
-    </p>
-</div>
+<div id="zone-recette" style="display:none; margin-bottom:12px; padding:15px; background:#fff8e1; border-left:5px solid #ff9800; border-radius:10px;"></div>
 
-<!-- 2. MODALE HISTORIQUE — avant </body> -->
+<!-- RECHERCHE -->
+<div class="card" style="border-left:8px solid var(--chef);">
+    <button class="collapsible">📖 GRIMOIRE</button>
+    <div class="content">
+        <input type="text" id="search-grimoire" oninput="filtrerGrimoire()"
+               placeholder="🔍 Chercher une recette..."
+               style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin:10px 0;">
+        <div id="grimoire-zone"></div>
+    </div>
+</div>
+<div class="card" style="border-left:8px solid #3182ce;">
+    <button class="collapsible">📅 PLANNING DE LA SEMAINE</button>
+    <div class="content">
+        <div id="planning-grid" style="display:flex; flex-direction:column; gap:10px; padding:10px;"></div>
+    </div>
+</div>
+<!-- MODALE SCANNER CONTINU -->
+</section>
+<section class="onglet" id="onglet-courses" data-onglet="courses">
+<h1 class="titre-onglet">Courses</h1>
+<div class="card" style="border-left:8px solid var(--danger);">
+    <button class="collapsible">🛒 LISTE DE COURSES & MUR FAMILLE</button>
+    <div class="content">
+        <div style="display:flex; gap:5px; margin-bottom:10px; margin-top:10px;">
+            <input type="text" id="nouvelArticleFamille" placeholder="Rajouter un truc..."
+                   style="flex:1; padding:10px; border:2px solid #fed7d7; border-radius:8px;"
+                   onkeypress="if(event.key==='Enter') ajouterAuMur()">
+            <button onclick="ajouterAuMur()"
+                    style="background:#e53e3e; color:white; border:none; border-radius:8px; padding:0 15px; font-weight:bold; cursor:pointer; font-size:20px;">+</button>
+        </div>
+        <button onclick="viderTouteLaListe()" class="btn btn-danger" style="margin-bottom:10px;">
+            🗑️ VIDER TOUTE LA LISTE
+        </button>
+        <div id="shoppingList"></div>
+    </div>
+</div>
+</section>
+</main>
+<nav class="barre-onglets" aria-label="Navigation">
+  <button type="button" data-cible="accueil" onclick="afficherOnglet('accueil')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"></path></svg>Accueil</button>
+  <button type="button" data-cible="stock" onclick="afficherOnglet('stock')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"></rect><path d="M6 10h12M9 6.5v1.5M9 13v2"></path></svg>Stock</button>
+  <button type="button" class="onglet-scanner" onclick="ouvrirMenuScanner()" aria-label="Scanner"><span class="rond-scanner"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10"></path></svg></span>Scanner</button>
+  <button type="button" data-cible="chef" onclick="afficherOnglet('chef')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10v-4.5a4 4 0 1 0-2.5-7.2 4 4 0 0 0-5 0A4 4 0 1 0 7 13.5zM7 21h10"></path></svg>Chef</button>
+  <button type="button" data-cible="courses" onclick="afficherOnglet('courses')"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.5a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6.2"></path><circle cx="9" cy="19" r="1.4"></circle><circle cx="17" cy="19" r="1.4"></circle></svg>Courses</button>
+</nav>
+
+<!-- FENÊTRES (au niveau racine pour rester visibles quel que soit l'onglet) -->
+<div id="modal-quantite" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10000; flex-direction:column; align-items:center; justify-content:center;">
+    <div style="width:92%; max-width:420px; background:white; border-radius:20px; padding:25px;">
+
+        <div style="text-align:center; margin-bottom:20px;">
+            <div style="font-size:40px;">📦</div>
+            <b style="font-size:18px; color:#2d3748; display:block; margin-top:8px;" id="produit-quantite">
+                —
+            </b>
+            <p style="font-size:14px; color:#38a169; margin:6px 0 0 0; font-weight:bold;" id="stock-actuel">
+                En stock : —
+            </p>
+        </div>
+
+        <p style="font-size:14px; color:#4a5568; font-weight:bold; text-align:center; margin-bottom:15px;">
+            Combien retirer ?
+        </p>
+
+        <!-- Boutons rapides -->
+        <div style="display:flex; gap:10px; margin-bottom:12px;">
+            <button onclick="validerQuantiteRetrait(1)"
+                    style="flex:2; background:#3182ce; color:white; border:none; border-radius:12px; padding:18px; cursor:pointer; font-size:20px; font-weight:bold;">
+                −1
+            </button>
+            <button onclick="validerQuantiteRetraitTout()"
+                    style="flex:1; background:#e53e3e; color:white; border:none; border-radius:12px; padding:18px; cursor:pointer; font-size:15px; font-weight:bold;"
+                    id="btn-tout-retirer">
+                🗑️ TOUT (—)
+            </button>
+        </div>
+
+        <!-- Quantité personnalisée -->
+        <div style="display:flex; gap:10px; margin-bottom:15px; align-items:center;">
+            <input type="number" id="input-qte-retrait" value="2" min="1"
+                   style="flex:1; padding:14px; border:2px solid #cbd5e0; border-radius:12px; font-size:16px; text-align:center;">
+            <button onclick="validerQuantiteRetraitPerso()"
+                    style="flex:1; background:#38a169; color:white; border:none; border-radius:12px; padding:14px; cursor:pointer; font-size:14px; font-weight:bold;">
+                ✅ Retirer
+            </button>
+        </div>
+		 <button onclick="marquerEntame()"
+                style="width:100%; background:#ed8936; color:white; border:none; border-radius:12px; padding:15px; cursor:pointer; font-size:15px; font-weight:bold; margin-bottom:12px;">
+            ⚠️ MARQUER COMME ENTAMÉ
+        </button>
+
+        <button onclick="mauvaisProduitPoubelle()"
+                style="width:100%; background:white; color:#dd6b20; border:2px solid #dd6b20; border-radius:12px; padding:13px; cursor:pointer; font-size:14px; font-weight:bold; margin-bottom:8px;">
+            ✏️ Ce n'est pas ce produit
+        </button>
+
+        <button onclick="annulerQuantiteRetrait()"
+                style="width:100%; background:#718096; color:white; border:none; border-radius:12px; padding:13px; cursor:pointer; font-size:14px;">
+            ✕ Annuler
+        </button>
+    </div>
+</div>
+<div id="modal-economies" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; flex-direction:column; align-items:center; justify-content:flex-start; overflow-y:auto; padding:20px 0;">
+    <div style="width:94%; max-width:480px;">
+
+        <div style="background:linear-gradient(135deg,#38a169,#2f855a); border-radius:20px 20px 0 0; padding:25px; text-align:center; color:white;">
+            <div style="font-size:42px;">🗑️</div>
+            <b style="font-size:19px; display:block; margin-top:8px;">Ton gaspillage</b>
+            <p style="font-size:12px; opacity:0.85; margin:6px 0 0 0;">
+                Ce qui a été jeté, pour en jeter moins
+            </p>
+        </div>
+        <div id="contenu-economies" style="background:#f7fafc; padding:18px;">
+            <p style="text-align:center; color:#a0aec0; font-size:13px;">Chargement...</p>
+        </div>
+
+        <div style="background:white; border-radius:0 0 20px 20px; padding:20px;">
+            <button onclick="fermerEconomies()"
+                    style="width:100%; background:#718096; color:white; border:none; border-radius:12px; padding:14px; cursor:pointer; font-size:15px; font-weight:bold;">
+                &#10005; FERMER
+            </button>
+        </div>
+    </div>
+</div>
+<div id="modal-verif-packs" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:10000; flex-direction:column; align-items:center; justify-content:flex-start; overflow-y:auto; padding:20px 0;">
+    <div style="width:94%; max-width:480px;">
+
+        <div style="background:white; border-radius:20px 20px 0 0; padding:20px; text-align:center;">
+            <div style="font-size:36px;">📦</div>
+            <b style="font-size:17px; color:#2d3748; display:block; margin-top:8px;">
+                Vérification des quantités
+            </b>
+            <p style="font-size:12px; color:#718096; margin:6px 0 0 0;">
+                Quantités lues sur le ticket et produits en pack — vérifie avant de valider
+            </p>
+        </div>
+
+        <div id="liste-verif-packs" style="background:#f7fafc; padding:15px; max-height:60vh; overflow-y:auto;">
+            <!-- Rempli dynamiquement -->
+        </div>
+
+        <div style="background:white; border-radius:0 0 20px 20px; padding:20px;">
+            <button onclick="validerVerifPacks()"
+                    style="width:100%; background:#38a169; color:white; border:none; border-radius:12px; padding:16px; cursor:pointer; font-size:16px; font-weight:bold;">
+                ✅ VALIDER L'INVENTAIRE
+            </button>
+        </div>
+    </div>
+</div>
+<!-- SCAN TICKET -->
 <div id="modal-historique" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; flex-direction:column; align-items:center; justify-content:flex-start; overflow-y:auto; padding:20px 0;">
     <div style="width:94%; max-width:480px;">
 
@@ -416,127 +563,6 @@
     </div>
 </div>
 <!-- ZONE RECETTE VOCALE -->
-<div id="zone-recette" style="display:none; margin-bottom:12px; padding:15px; background:#fff8e1; border-left:5px solid #ff9800; border-radius:10px;"></div>
-
-<!-- RECHERCHE -->
-<div id="recherche-container">
-    <input type="text" id="mon-filtre-texte" list="liste-suggestions"
-           oninput="rechercherArticle()"
-           placeholder="🔍 Tapez le nom d'un article..."
-           autocomplete="off">
-    <datalist id="liste-suggestions"></datalist>
-</div>
-
-<!-- AJOUT MANUEL -->
-<div class="card" style="padding:15px; border:1px solid #ddd;">
-    <b style="font-size:14px;">➕ AJOUT MANUEL</b>
-    <div style="display:flex; flex-direction:column; gap:8px; margin-top:10px;">
-        <input type="text" id="add-nom" placeholder="Nom de l'article" 
-               style="padding:10px; border-radius:8px; border:1px solid #ccc; font-size:14px;"
-               onkeypress="if(event.key==='Enter') ajouterManuel()">
-        <div style="display:flex; gap:5px;">
-            <select id="add-emplacement" style="flex:1; padding:10px; border-radius:8px; border:1px solid #ccc;">
-                <option value="FRIGO">🥦 Frigo</option>
-                <option value="PLACARD">🍝 Placard</option>
-                <option value="CONGELATEUR">❄️ Congélo</option>
-                <option value="ANIMAUX">🐾 Animaux</option>
-                <option value="SALLE_DE_BAIN">🚿 Salle de Bain</option>
-                <option value="AUTRES">📦 Autres</option>
-            </select>
-            <input type="number" id="add-qte" value="1" min="1"
-                   style="width:60px; padding:10px; border-radius:8px; border:1px solid #ccc; text-align:center;">
-            <button onclick="ajouterManuel()" class="btn btn-mur" style="width:auto; padding:10px 15px; margin:0;">✅</button>
-        </div>
-    </div>
-</div>
-
-<!-- LISTE DE COURSES -->
-<div class="card" style="border-left:8px solid var(--danger);">
-    <button class="collapsible">🛒 LISTE DE COURSES & MUR FAMILLE</button>
-    <div class="content">
-        <div style="display:flex; gap:5px; margin-bottom:10px; margin-top:10px;">
-            <input type="text" id="nouvelArticleFamille" placeholder="Rajouter un truc..."
-                   style="flex:1; padding:10px; border:2px solid #fed7d7; border-radius:8px;"
-                   onkeypress="if(event.key==='Enter') ajouterAuMur()">
-            <button onclick="ajouterAuMur()"
-                    style="background:#e53e3e; color:white; border:none; border-radius:8px; padding:0 15px; font-weight:bold; cursor:pointer; font-size:20px;">+</button>
-        </div>
-        <button onclick="viderTouteLaListe()" class="btn btn-danger" style="margin-bottom:10px;">
-            🗑️ VIDER TOUTE LA LISTE
-        </button>
-        <div id="shoppingList"></div>
-    </div>
-</div>
-<button id="btn-supprimer-selection"
-        onclick="supprimerSelection()"
-        style="display:none; width:100%; background:#e53e3e; color:white; border:none; border-radius:10px; padding:12px; cursor:pointer; font-weight:bold; font-size:14px; margin:10px 0;">
-    🗑️ Supprimer la sélection
-</button>
-
-<!-- CONSOMMABLES -->
-<div class="card" style="padding:14px; border:2px solid #3182ce;">
-    <div style="font-size:13px; font-weight:bold; color:#2c5282; margin-bottom:3px;">
-        🥛 Consommables
-    </div>
-    <div style="font-size:11px; color:#718096; margin-bottom:10px;">
-        Pas comptés — suivis au rythme de tes achats.
-    </div>
-    <div id="liste-consommables"></div>
-</div>
-<!-- INVENTAIRE PAR EMPLACEMENT -->
-<div class="card"><button class="collapsible">🥦 FRIGO</button><div class="content"><div id="list-Frigo" class="loading">Chargement...</div></div></div>
-<div class="card"><button class="collapsible">❄️ CONGÉLATEUR</button><div class="content"><div id="list-Congélateur"></div></div></div>
-<div class="card"><button class="collapsible">🍝 PLACARD</button><div class="content"><div id="list-Placard"></div></div></div>
-<div class="card" style="border-left:8px solid var(--animaux);"><button class="collapsible">🐾 ANIMAUX</button><div class="content"><div id="list-Animaux"></div></div></div>
-<div class="card" style="border-left:8px solid #00838f;"><button class="collapsible">🚿 SALLE DE BAIN</button><div class="content"><div id="list-SalleBain"></div></div></div>
-<div class="card" style="border-left:8px solid #718096;"><button class="collapsible">📦 AUTRES & DIVERS</button><div class="content"><div id="list-Autres"></div></div></div>
-
-<!-- GRIMOIRE -->
-<div class="card" style="border-left:8px solid var(--chef);">
-    <button class="collapsible">📖 GRIMOIRE</button>
-    <div class="content">
-        <input type="text" id="search-grimoire" oninput="filtrerGrimoire()"
-               placeholder="🔍 Chercher une recette..."
-               style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin:10px 0;">
-        <div id="grimoire-zone"></div>
-    </div>
-</div>
-<div class="card" style="padding:15px; border:2px solid #805ad5;">
-    <button onclick="classerRolesManquants()"
-            style="background:#805ad5; color:white; border:none; border-radius:10px; padding:12px; cursor:pointer; font-size:13px; font-weight:bold; width:100%;">
-        🏷️ Classer les produits non catégorisés
-    </button>
-    <div id="statut-roles" style="text-align:center; margin-top:8px; font-size:12px; min-height:18px;"></div>
-</div>
-
-<!-- ANTI-GASPI -->
-<div class="card" style="border-left:8px solid #38a169;">
-    <button class="collapsible">
-        🍱 ANTI-GASPI : TUPPS & RESTES
-        <span id="badge-danger" style="background:#e53e3e; color:white; border-radius:50%; padding:2px 8px; font-size:0.8em; margin-left:10px; display:none;">0</span>
-    </button>
-    <div class="content">
-        <div style="background:#f0fff4; padding:12px; border-radius:10px; margin:10px 0; border:1px solid #c6f6d5;">
-            <p style="margin:0 0 10px 0; font-size:0.9em; color:#2f855a; font-weight:bold;">📝 Noter un reste :</p>
-            <div style="display:flex; gap:5px;">
-                <input type="text" id="nomTup" placeholder="Ex: Reste de Lasagnes"
-                       style="flex:1; padding:10px; border:1px solid #98e6ad; border-radius:8px;"
-                       onkeypress="if(event.key==='Enter') ajouterTup()">
-                <button onclick="ajouterTup()" style="background:#38a169; color:white; border:none; border-radius:8px; padding:0 15px; cursor:pointer; font-weight:bold;">OK</button>
-            </div>
-        </div>
-        <div id="listeTups"></div>
-    </div>
-</div>
-
-<!-- PLANNING -->
-<div class="card" style="border-left:8px solid #3182ce;">
-    <button class="collapsible">📅 PLANNING DE LA SEMAINE</button>
-    <div class="content">
-        <div id="planning-grid" style="display:flex; flex-direction:column; gap:10px; padding:10px;"></div>
-    </div>
-</div>
-<!-- MODALE SCANNER CONTINU -->
 <div id="modal-scanner" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); z-index:9999; flex-direction:column; align-items:center; justify-content:center;">
     <div style="width:95%; max-width:500px; text-align:center;">
 
@@ -726,20 +752,21 @@
 <input id="sKey" type="hidden" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlsZ3Vob2RqY2dpc3RlYWxsdXp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2MjcxMDAsImV4cCI6MjA4NjIwMzEwMH0.0czapM1DeFs7T3pTrExUMUKUcyUHi3w-p_jKj6XkTUM">
 
 <!-- Le code de l'appli, découpé par thème. L'ordre compte : ne pas le changer. -->
-<script src="01-connexion.js?v=20261129d"></script>
-<script src="02-demarrage.js?v=20261129d"></script>
-<script src="03-chef-vocal.js?v=20261129d"></script>
-<script src="04-ticket.js?v=20261129d"></script>
-<script src="05-stock.js?v=20261129d"></script>
-<script src="06-scanner.js?v=20261129d"></script>
-<script src="07-peremption.js?v=20261129d"></script>
-<script src="08-verif-ticket.js?v=20261129d"></script>
-<script src="09-historique-economies.js?v=20261129d"></script>
-<script src="10-courses-association.js?v=20261129d"></script>
-<script src="11-chef-classement.js?v=20261129d"></script>
-<script src="12-chef-recettes.js?v=20261129d"></script>
-<script src="13-etiquette.js?v=20261129d"></script>
-<script src="14-consommables.js?v=20261129d"></script>
+<script src="01-connexion.js?v=20261129e"></script>
+<script src="02-demarrage.js?v=20261129e"></script>
+<script src="03-chef-vocal.js?v=20261129e"></script>
+<script src="04-ticket.js?v=20261129e"></script>
+<script src="05-stock.js?v=20261129e"></script>
+<script src="06-scanner.js?v=20261129e"></script>
+<script src="07-peremption.js?v=20261129e"></script>
+<script src="08-verif-ticket.js?v=20261129e"></script>
+<script src="09-historique-economies.js?v=20261129e"></script>
+<script src="10-courses-association.js?v=20261129e"></script>
+<script src="11-chef-classement.js?v=20261129e"></script>
+<script src="12-chef-recettes.js?v=20261129e"></script>
+<script src="13-etiquette.js?v=20261129e"></script>
+<script src="14-consommables.js?v=20261129e"></script>
+<script src="15-onglets.js?v=20261129e"></script>
 
 <!-- ============================================================
      LES DEUX FENETRES, DEPLACEES AU NIVEAU RACINE
