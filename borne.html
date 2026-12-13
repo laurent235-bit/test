@@ -51,6 +51,9 @@
         color: var(--texte); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
     .btn.principal { background: var(--vert); color: var(--fond); border: none; }
 
+    .reception { font-size: 12px; color: var(--discret); text-align: center; }
+    #capture { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; caret-color: transparent; }
+
     /* Connexion */
     .formulaire { margin: auto 0; display: flex; flex-direction: column; gap: 12px; }
     .formulaire p { color: var(--discret); font-size: 14px; line-height: 1.5; margin: 0 0 6px; }
@@ -92,6 +95,8 @@
     </div>
     <p class="sous-titre">DERNIERS SCANS</p>
     <div id="derniers"><div class="vide">Rien pour l'instant</div></div>
+    <div id="derniere-reception" class="reception">Prête : le curseur est dans la borne</div>
+    <textarea id="capture" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Réception du lecteur"></textarea>
     <div class="boutons">
         <button class="btn" onclick="saisirCode()">⌨️ Taper un code</button>
         <button class="btn" onclick="pleinEcran()">⛶ Plein écran</button>
@@ -148,6 +153,7 @@ const AZERTY = { '&':'1', 'é':'2', '"':'3', "'":'4', '(':'5', '-':'6', 'è':'7'
 let tampon = '', minuterie = null;
 
 document.addEventListener('keydown', function(e) {
+    if (e.target && e.target.id === 'capture') return;   // géré par la zone de capture
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;   // champ de connexion
     if (!document.getElementById('ecran-borne').classList.contains('actif')) return;
 
@@ -170,6 +176,60 @@ document.addEventListener('keydown', function(e) {
     minuterie = setTimeout(terminerLecture, 250);
 });
 
+// ------------------------------------------------------------
+// ZONE DE CAPTURE INVISIBLE
+// Sur Android, le clavier du téléphone (Gboard…) intercepte souvent
+// le lecteur Bluetooth : les chiffres n'arrivent que dans un champ
+// de texte qui a le curseur. On garde donc un champ invisible, avec
+// le curseur dedans, qui n'ouvre pas le clavier de l'écran.
+// ------------------------------------------------------------
+let minuterieCapture = null;
+function zoneCapture() { return document.getElementById('capture'); }
+
+function garderCurseur() {
+    const z = zoneCapture();
+    if (!z || !document.getElementById('ecran-borne').classList.contains('actif')) return;
+    if (document.getElementById('demarrage').style.display === 'flex') return;
+    if (document.activeElement !== z) z.focus({ preventScroll: true });
+}
+
+function lireCapture() {
+    const z = zoneCapture();
+    const brut = z.value;
+    z.value = '';
+    const morceaux = brut.split(/[\r\n\t]+/);
+    morceaux.forEach(function(m) {
+        const code = m.split('').map(function(c) { return /\d/.test(c) ? c : (AZERTY[c] || ''); }).join('');
+        if (code.length >= 8) recevoirCode(code);
+    });
+    if (brut.trim()) document.getElementById('derniere-reception').textContent =
+        'Dernière réception : ' + new Date().toLocaleTimeString('fr-FR');
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const z = zoneCapture();
+    z.addEventListener('input', function() {
+        clearTimeout(minuterieCapture);
+        // Un code complet se termine par « Entrée » : on le traite tout de suite ;
+        // sinon on attend un court silence (fin de la rafale ou lecteur sans « Entrée »).
+        if (/[\r\n]/.test(z.value)) minuterieCapture = setTimeout(lireCapture, 60);
+        else minuterieCapture = setTimeout(lireCapture, 300);
+    });
+    z.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === 'Tab') {
+            e.preventDefault();
+            z.value += '\n';
+            clearTimeout(minuterieCapture);
+            minuterieCapture = setTimeout(lireCapture, 60);
+        }
+    });
+    z.addEventListener('blur', function() { setTimeout(garderCurseur, 300); });
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('button, input, a')) garderCurseur();
+    });
+    setInterval(garderCurseur, 2000);
+});
+
 // Les codes sont traités un par un, dans l'ordre d'arrivée.
 // Une « rafale » = le lecteur vide sa mémoire : les codes arrivent
 // collés les uns aux autres. Dans ce cas, deux codes identiques sont
@@ -182,6 +242,10 @@ function terminerLecture() {
     clearTimeout(minuterie);
     const code = tampon;
     tampon = '';
+    recevoirCode(code);
+}
+
+function recevoirCode(code) {
     if (code.length < 8) return;
     const maintenant = Date.now();
     const enRafale = maintenant - derniereArrivee < 400;
@@ -293,6 +357,7 @@ async function annuler(index) {
 function saisirCode() {
     const code = (prompt('Code-barres :') || '').replace(/\D/g, '');
     if (code.length >= 8) { dernierCode = ''; traiterCode(code); }
+    setTimeout(garderCurseur, 300);
 }
 
 // ============================================================
@@ -376,6 +441,7 @@ function demarrer() {
     bip('ok');
     garderEcranAllume();
     pleinEcran();
+    setTimeout(garderCurseur, 400);
 }
 
 // ============================================================
