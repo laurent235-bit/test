@@ -279,11 +279,20 @@ document.addEventListener('DOMContentLoaded', function() {
             lireCapture(false);
         }
     });
-    z.addEventListener('blur', function() { setTimeout(garderCurseur, 300); });
+    // Quand le lecteur se (re)connecte, Android retire le curseur de la page :
+    // on ne le remet pas tout seul (il aurait l'air actif sans rien recevoir),
+    // on te demande de toucher le cadre.
+    z.addEventListener('blur', function() {
+        document.getElementById('derniere-reception').textContent = '⚠️ Touche le cadre pour recevoir le lecteur';
+        document.getElementById('derniere-reception').style.color = 'var(--orange)';
+    });
+    z.addEventListener('focus', function() {
+        document.getElementById('derniere-reception').textContent = '✅ Prête : scanne « Envoyer »';
+        document.getElementById('derniere-reception').style.color = 'var(--vert)';
+    });
     document.addEventListener('click', function(e) {
         if (!e.target.closest('button, input, a')) garderCurseur();
     });
-    setInterval(garderCurseur, 2000);
 });
 
 // Les codes sont traités un par un, dans l'ordre d'arrivée.
