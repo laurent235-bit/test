@@ -52,7 +52,10 @@
     .btn.principal { background: var(--vert); color: var(--fond); border: none; }
 
     .reception { font-size: 12px; color: var(--discret); text-align: center; }
-    #capture { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; border: 0; padding: 0; resize: none; caret-color: transparent; }
+    #capture { width: 100%; height: 52px; border-radius: 14px; border: 2px dashed var(--trait); background: var(--carte);
+        color: var(--texte); font: inherit; font-size: 15px; padding: 14px; resize: none; text-align: center; }
+    #capture:focus { outline: none; border-color: var(--vert); border-style: solid; }
+    #capture:focus::placeholder { color: var(--vert); }
 
     /* Connexion */
     .formulaire { margin: auto 0; display: flex; flex-direction: column; gap: 12px; }
@@ -95,8 +98,8 @@
     </div>
     <p class="sous-titre">DERNIERS SCANS</p>
     <div id="derniers"><div class="vide">Rien pour l'instant</div></div>
-    <div id="derniere-reception" class="reception">Prête : le curseur est dans la borne</div>
-    <textarea id="capture" inputmode="none" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Réception du lecteur"></textarea>
+    <div id="derniere-reception" class="reception">Le cadre doit être vert pour recevoir le lecteur</div>
+    <textarea id="capture" rows="1" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Réception du lecteur" placeholder="👆 Touche ici, puis scanne « Envoyer »"></textarea>
     <div class="boutons">
         <button class="btn" onclick="saisirCode()">⌨️ Taper un code</button>
         <button class="btn" onclick="pleinEcran()">⛶ Plein écran</button>
@@ -202,8 +205,12 @@ function lireCapture() {
         const code = m.split('').map(function(c) { return /\d/.test(c) ? c : (AZERTY[c] || ''); }).join('');
         if (code.length >= 8) recevoirCode(code);
     });
-    if (brut.trim()) document.getElementById('derniere-reception').textContent =
-        'Dernière réception : ' + new Date().toLocaleTimeString('fr-FR');
+    if (brut.trim()) {
+        const utiles = morceaux.filter(function(m) { return m.replace(/[^\d&é"'(\-è_çà]/g, '').length >= 8; }).length;
+        document.getElementById('derniere-reception').textContent = utiles
+            ? 'Dernière réception : ' + new Date().toLocaleTimeString('fr-FR')
+            : 'Reçu mais illisible : « ' + brut.slice(0, 40) + ' »';
+    }
 }
 
 document.addEventListener('DOMContentLoaded', function() {
