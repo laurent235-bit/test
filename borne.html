@@ -100,8 +100,8 @@
     <p class="sous-titre">DERNIERS SCANS</p>
     <div id="derniers"><div class="vide">Rien pour l'instant</div></div>
     <div id="derniere-reception" class="reception">Le cadre doit être vert pour recevoir le lecteur</div>
-    <textarea id="capture" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Réception du lecteur" placeholder="1. Clique ici&#10;2. Scanne « Envoyer » avec le lecteur&#10;3. Les codes s'écrivent ici, puis appuie sur Ajouter"></textarea>
-    <button class="btn principal" id="btn-ajouter" onclick="ajouterCodesDuCadre()">📥 Ajouter ces codes</button>
+    <textarea id="capture" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Réception du lecteur" placeholder="1. Clique ici&#10;2. Scanne « Envoyer » avec le lecteur&#10;3. Les codes s'ajoutent tout seuls"></textarea>
+    <button class="btn principal" id="btn-ajouter" onclick="ajouterCodesDuCadre()">📥 Ajouter maintenant</button>
     <div class="boutons">
         <button class="btn" onclick="saisirCode()">⌨️ Taper un code</button>
         <button class="btn" onclick="pleinEcran()">⛶ Plein écran</button>
@@ -233,19 +233,63 @@ function garderCurseur() {
 // on retient seulement jusqu'où on a déjà lu.
 let dejaLu = 0, enComposition = false;
 
+// Le lecteur ne vide pas sa mémoire après un envoi : chaque envoi
+// recommence par les codes déjà reçus, dans le même ordre. On garde
+// le dernier envoi sur cet appareil et on ignore ce début répété.
+let dejaRecusIgnores = [];
+function lireDernierLot() { try { return JSON.parse(localStorage.getItem('borneDernierLot') || '[]'); } catch (e) { return []; } }
+function garderDernierLot(l) { try { localStorage.setItem('borneDernierLot', JSON.stringify(l)); } catch (e) {} }
+
+function extraireCodes(texte) {
+    const codes = [];
+    texte.split(/[\r\n\t]+/).forEach(function(m) {
+        const code = m.split('').map(function(c) { return /\d/.test(c) ? c : (AZERTY[c] || ''); }).join('');
+        if (code.length >= 8 && !/counter/i.test(m)) codes.push(code);
+    });
+    return codes;
+}
+
+function envoyerALaFile(codes) {
+    codes.forEach(function(code) {
+        chaine = chaine.then(function() { return traiterCode(code, true); }).catch(function() {});
+    });
+}
+
 function ajouterCodesDuCadre() {
     const z = zoneCapture();
-    const lignes = z.value.split(/[\r\n\t]+/);
-    let nb = 0;
-    lignes.forEach(function(m) {
-        const code = m.split('').map(function(c) { return /\d/.test(c) ? c : (AZERTY[c] || ''); }).join('');
-        if (code.length >= 8) { nb++; chaine = chaine.then(function() { return traiterCode(code, true); }).catch(function() {}); }
-    });
-    journal('bouton : ' + nb + ' code(s) sur ' + lignes.length + ' ligne(s)');
-    document.getElementById('derniere-reception').textContent = nb
-        ? nb + ' code(s) ajouté(s). Scanne « Vider la mémoire » (code C).'
-        : 'Aucun code-barres trouvé dans le cadre.';
-    if (nb) z.value = '';
+    const ligne = document.getElementById('derniere-reception');
+    const codes = extraireCodes(z.value);
+    z.value = '';
+    if (!codes.length) { ligne.textContent = 'Aucun code-barres trouvé.'; return; }
+
+    const avant = lireDernierLot();
+    let nouveaux = codes;
+    dejaRecusIgnores = [];
+    const repete = avant.length > 0 && codes.length >= avant.length &&
+        avant.every(function(c, i) { return codes[i] === c; });
+    if (repete) {
+        dejaRecusIgnores = codes.slice(0, avant.length);
+        nouveaux = codes.slice(avant.length);
+    }
+    garderDernierLot(codes);
+    journal('envoi : ' + codes.length + ' code(s), ' + dejaRecusIgnores.length + ' déjà reçu(s)');
+
+    envoyerALaFile(nouveaux);
+    ligne.style.color = 'var(--discret)';
+    ligne.textContent = '';
+    ligne.appendChild(document.createTextNode(
+        nouveaux.length + ' nouveau(x) code(s)' +
+        (dejaRecusIgnores.length ? ' · ' + dejaRecusIgnores.length + ' déjà reçu(s) la dernière fois, ignoré(s) ' : '')));
+    if (dejaRecusIgnores.length) {
+        const b = document.createElement('button');
+        b.textContent = 'Les ajouter quand même';
+        b.style.cssText = 'background:none;border:none;color:var(--orange);text-decoration:underline;font:inherit;cursor:pointer;padding:0';
+        b.onclick = function() { envoyerALaFile(dejaRecusIgnores); dejaRecusIgnores = []; b.remove(); };
+        ligne.appendChild(b);
+    }
+    if (!nouveaux.length) afficher('', '👌', 'Rien de nouveau', 'Ces codes avaient déjà été reçus');
+    if (codes.length > 60) afficher('inconnu', '🧹', 'Mémoire du lecteur bien remplie',
+        'Quand tu as le temps, scanne « Vider la mémoire » (code C) pour accélérer les envois');
 }
 
 function lireCapture(fin) {
@@ -282,9 +326,16 @@ document.addEventListener('DOMContentLoaded', function() {
     const z = zoneCapture();
     z.addEventListener('compositionstart', function() { enComposition = true; });
     z.addEventListener('compositionend', function() { enComposition = false; });
+    // Les codes s'ajoutent tout seuls une seconde après la fin de l'envoi
     z.addEventListener('input', function() {
+        clearTimeout(minuterieCapture);
         const n = z.value.split(/[\r\n\t]+/).filter(function(l) { return l.trim(); }).length;
-        document.getElementById('derniere-reception').textContent = n ? n + ' ligne(s) dans le cadre : appuie sur « Ajouter ces codes »' : '';
+        if (!n) return;
+        document.getElementById('derniere-reception').textContent = '📥 Réception… ' + n + ' ligne(s)';
+        minuterieCapture = setTimeout(function() {
+            if (extraireCodes(z.value).length) ajouterCodesDuCadre();
+            else { journal('reçu sans code-barres : ' + JSON.stringify(z.value.slice(0, 60))); }
+        }, 1200);
     });
 
     // Quand le lecteur se (re)connecte, Android retire le curseur de la page :
@@ -334,7 +385,7 @@ function noterRafale(reconnu) {
         if (rafale.nb > 1) {
             afficher('ok', '📥', rafale.nb + ' codes reçus',
                 rafale.reconnus + ' reconnus' + (rafale.inconnus ? ', ' + rafale.inconnus + ' à identifier' : '') +
-                '. Pense à scanner « Vider la mémoire » (code C) pour ne pas les renvoyer.');
+                '. À valider dans l\'appli.');
             bip('ok');
             retourAuRepos(8000);
         }
