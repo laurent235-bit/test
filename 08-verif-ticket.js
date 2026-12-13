@@ -271,7 +271,41 @@ async function insererTousLesProduits(articles) {
                 fusionnes++;
  
             } else {
-                // Nouveau produit
+                // Déjà acheté avant ? (fiche épuisée, archivée ou à 0 ailleurs)
+                // On la réactive : elle garde son code-barres, son alias
+                // et son rythme d'achat, au lieu de repartir de zéro.
+                const { data: anciennes } = await monSupabase
+                    .from('inventaire2')
+                    .select('id, ean')
+                    .ilike('nom', nomNettoye)
+                    .eq('proprietaire', utilisateurActuel)
+                    .or('etat.eq.Vide,etat.eq.Archive,quantite.eq.0')
+                    .order('id', { ascending: false })
+                    .limit(1);
+                const ancienne = anciennes && anciennes[0];
+
+                if (ancienne) {
+                    const maj = {
+                        quantite: qte,
+                        etat: 'Plein',
+                        est_termine: false,
+                        emplacement: emplacement,
+                        date_peremption: calculerDatePeremption(nomNettoye, emplacement),
+                        prix: a.prix || null
+                    };
+                    if (!ancienne.ean && a.ean) maj.ean = a.ean;
+                    const { error: errMaj } = await monSupabase.from('inventaire2')
+                        .update(maj)
+                        .eq('id', ancienne.id)
+                        .eq('proprietaire', utilisateurActuel);
+                    if (errMaj) throw new Error(errMaj.message);
+                    enregistrerAchatConsommable(ancienne.id);
+                    console.log('♻️ Fiche retrouvée (code-barres conservé) :', nomNettoye);
+                    fusionnes++;
+                    continue;
+                }
+
+                // Vraiment nouveau produit
                 await monSupabase.from('inventaire2').insert([{
                     nom: nomNettoye,
                     nom_alexa: a.nom_alexa || nomNettoye.split(' ').slice(0, 2).join(' ').toLowerCase(),
