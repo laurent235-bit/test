@@ -132,7 +132,7 @@ function journal(t) {
     let p = document.getElementById('journal');
     if (!p) {
         p = document.createElement('pre'); p.id = 'journal';
-        p.style.cssText = 'font-size:11px;line-height:1.35;background:#000;color:#4ADE9B;padding:8px;border-radius:10px;max-height:34vh;overflow:auto;white-space:pre-wrap;margin:0';
+        p.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:5;pointer-events:none;opacity:.92;font-size:11px;line-height:1.35;background:#000;color:#4ADE9B;padding:8px;border-radius:10px;max-height:22vh;overflow:hidden;white-space:pre-wrap;margin:0';
         document.body.appendChild(p);
     }
     p.textContent = (new Date().toLocaleTimeString('fr-FR') + ' ' + t + '\n' + p.textContent).slice(0, 4000);
@@ -325,7 +325,8 @@ function noterRafale(reconnu) {
     rafale.minuterie = setTimeout(function() {
         if (rafale.nb > 1) {
             afficher('ok', '📥', rafale.nb + ' codes reçus',
-                rafale.reconnus + ' reconnus' + (rafale.inconnus ? ', ' + rafale.inconnus + ' à identifier' : '') + ' — à valider dans l\'appli');
+                rafale.reconnus + ' reconnus' + (rafale.inconnus ? ', ' + rafale.inconnus + ' à identifier' : '') +
+                '. Pense à scanner « Vider la mémoire » (code C) pour ne pas les renvoyer.');
             bip('ok');
             retourAuRepos(8000);
         }
