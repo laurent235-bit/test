@@ -196,38 +196,55 @@ function garderCurseur() {
     if (document.activeElement !== z) z.focus({ preventScroll: true });
 }
 
-function lireCapture() {
+// On ne vide pas le champ pendant que le clavier Android « compose » :
+// on retient seulement jusqu'où on a déjà lu.
+let dejaLu = 0, enComposition = false;
+
+function lireCapture(fin) {
     const z = zoneCapture();
-    const brut = z.value;
-    z.value = '';
-    const morceaux = brut.split(/[\r\n\t]+/);
-    morceaux.forEach(function(m) {
+    const v = z.value;
+    let nouveau = v.slice(dejaLu);
+    if (!nouveau) return;
+
+    let aTraiter = '';
+    const dernierSaut = Math.max(nouveau.lastIndexOf('\n'), nouveau.lastIndexOf('\r'));
+    if (fin) { aTraiter = nouveau; dejaLu = v.length; }
+    else if (dernierSaut >= 0) { aTraiter = nouveau.slice(0, dernierSaut + 1); dejaLu += dernierSaut + 1; }
+    else return;
+
+    let nbCodes = 0;
+    aTraiter.split(/[\r\n\t]+/).forEach(function(m) {
         const code = m.split('').map(function(c) { return /\d/.test(c) ? c : (AZERTY[c] || ''); }).join('');
-        if (code.length >= 8) recevoirCode(code);
+        if (code.length >= 8) { nbCodes++; recevoirCode(code); }
     });
-    if (brut.trim()) {
-        const utiles = morceaux.filter(function(m) { return m.replace(/[^\d&é"'(\-è_çà]/g, '').length >= 8; }).length;
-        document.getElementById('derniere-reception').textContent = utiles
-            ? 'Dernière réception : ' + new Date().toLocaleTimeString('fr-FR')
-            : 'Reçu mais illisible : « ' + brut.slice(0, 40) + ' »';
+    document.getElementById('derniere-reception').textContent = nbCodes
+        ? 'Reçu ' + nbCodes + ' code(s) à ' + new Date().toLocaleTimeString('fr-FR')
+        : 'Reçu mais illisible : « ' + aTraiter.trim().slice(0, 40) + ' »';
+
+    // On remet le champ à zéro seulement au calme
+    if (!enComposition && dejaLu >= z.value.length) {
+        setTimeout(function() {
+            if (!enComposition && dejaLu >= z.value.length) { z.value = ''; dejaLu = 0; }
+        }, 1500);
     }
 }
 
 document.addEventListener('DOMContentLoaded', function() {
     const z = zoneCapture();
+    z.addEventListener('compositionstart', function() { enComposition = true; });
+    z.addEventListener('compositionend', function() { enComposition = false; });
     z.addEventListener('input', function() {
+        // Les lignes complètes (terminées par « Entrée ») sont lues tout de suite,
+        // le reste après un court silence (fin de rafale, ou lecteur sans « Entrée »).
+        lireCapture(false);
         clearTimeout(minuterieCapture);
-        // Un code complet se termine par « Entrée » : on le traite tout de suite ;
-        // sinon on attend un court silence (fin de la rafale ou lecteur sans « Entrée »).
-        if (/[\r\n]/.test(z.value)) minuterieCapture = setTimeout(lireCapture, 60);
-        else minuterieCapture = setTimeout(lireCapture, 300);
+        minuterieCapture = setTimeout(function() { lireCapture(true); }, 400);
     });
     z.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter' || e.key === 'Tab') {
+        if (e.key === 'Tab') {
             e.preventDefault();
             z.value += '\n';
-            clearTimeout(minuterieCapture);
-            minuterieCapture = setTimeout(lireCapture, 60);
+            lireCapture(false);
         }
     });
     z.addEventListener('blur', function() { setTimeout(garderCurseur, 300); });
