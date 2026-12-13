@@ -121,6 +121,37 @@ const SUPABASE_URL = 'https://ylguhodjcgistealluzy.supabase.co';
 const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlsZ3Vob2RqY2dpc3RlYWxsdXp5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA2MjcxMDAsImV4cCI6MjA4NjIwMzEwMH0.0czapM1DeFs7T3pTrExUMUKUcyUHi3w-p_jKj6XkTUM';
 const DELAI_DOUBLON = 1500;   // même code relu dans ce délai = ignoré (l'article est resté devant)
 
+
+// ------------------------------------------------------------
+// MODE DIAGNOSTIC : ajoute ?debug à l'adresse pour voir ce que
+// la page reçoit vraiment du lecteur (à m'envoyer en capture).
+// ------------------------------------------------------------
+const DEBUG = /debug/.test(location.search);
+function journal(t) {
+    if (!DEBUG) return;
+    let p = document.getElementById('journal');
+    if (!p) {
+        p = document.createElement('pre'); p.id = 'journal';
+        p.style.cssText = 'font-size:11px;line-height:1.35;background:#000;color:#4ADE9B;padding:8px;border-radius:10px;max-height:34vh;overflow:auto;white-space:pre-wrap;margin:0';
+        document.body.appendChild(p);
+    }
+    p.textContent = (new Date().toLocaleTimeString('fr-FR') + ' ' + t + '\n' + p.textContent).slice(0, 4000);
+}
+window.addEventListener('error', function(e) { journal('ERREUR ' + e.message + ' (ligne ' + e.lineno + ')'); });
+window.addEventListener('unhandledrejection', function(e) { journal('ERREUR promesse ' + (e.reason && e.reason.message || e.reason)); });
+if (DEBUG) document.addEventListener('DOMContentLoaded', function() {
+    const z = document.getElementById('capture');
+    ['keydown', 'keyup'].forEach(function(t) {
+        z.addEventListener(t, function(e) { if (t === 'keydown') journal('touche key=' + JSON.stringify(e.key) + ' code=' + e.code + ' kc=' + e.keyCode); });
+    });
+    z.addEventListener('input', function(e) { journal('input type=' + e.inputType + ' data=' + JSON.stringify(e.data) + ' compo=' + e.isComposing + ' long=' + z.value.length); });
+    z.addEventListener('compositionstart', function() { journal('composition début'); });
+    z.addEventListener('compositionend', function(e) { journal('composition fin ' + JSON.stringify(e.data)); });
+    z.addEventListener('focus', function() { journal('cadre actif'); });
+    z.addEventListener('blur', function() { journal('cadre inactif'); });
+    journal('diagnostic prêt');
+});
+
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
 let foyer = null;
 let derniers = [];            // { id, ean, nom, heure }
@@ -212,6 +243,7 @@ function lireCapture(fin) {
     else if (dernierSaut >= 0) { aTraiter = nouveau.slice(0, dernierSaut + 1); dejaLu += dernierSaut + 1; }
     else return;
 
+    journal('lecture ' + JSON.stringify(aTraiter.slice(0, 80)));
     let nbCodes = 0;
     aTraiter.split(/[\r\n\t]+/).forEach(function(m) {
         const code = m.split('').map(function(c) { return /\d/.test(c) ? c : (AZERTY[c] || ''); }).join('');
@@ -296,6 +328,7 @@ function noterRafale(reconnu) {
 // UN CODE LU
 // ============================================================
 async function traiterCode(code, enRafale) {
+    journal('traitement ' + code + (enRafale ? ' (rafale)' : ''));
     const maintenant = Date.now();
     if (!enRafale && code === dernierCode && maintenant - dernierInstant < DELAI_DOUBLON) return;
     dernierCode = code; dernierInstant = maintenant;
