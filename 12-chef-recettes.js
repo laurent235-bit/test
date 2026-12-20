@@ -1425,6 +1425,31 @@ function chefV2Tags(p, role) {
         add('coulis tomate', /\b(coulis|puree|sauce) (de )?tomates?\b/); add('tomate concassee', /\btomates? concassees?\b/);
         add('sauce soja', /\bsauce (de )?soja\b/); add('capre', /^capres?\b/); add('ail', /^ail\b/); add('huile olive', /\bhuile d olive\b/);
     }
+    // Extension conservatrice : produits simples, pas les plats préparés.
+    if (role === 'feculent') {
+        if (/^riz\b/.test(n) && !/\b(cuisine|cuisines|cantonais|saute|au|aux|avec|lait)\b/.test(n)) {
+            tags.push('riz'); add('riz basmati', /\bbasmati\b/); add('riz complet', /\bcomplet\b/);
+            add('riz risotto', /\b(risotto|arborio|carnaroli)\b/);
+        }
+        add('frite', /^frites?\b/);
+    }
+    if (role === 'feculent' || role === 'legume') add('pomme de terre', /^(pommes? de terre|pdt)\b(?!.*\b(cuites?|sautees?|gratin|puree|chips)\b)/);
+    if (role === 'legume') {
+        add('carotte', /^carottes?\b/); add('oignon', /^oignons?\b/); add('poireau', /^poireaux?\b|^poireau\b/);
+        add('salade', /^(salade verte|laitue|batavia|mache|roquette|iceberg)\b/); add('avocat', /^avocats?\b/); add('mais', /^mais\b/);
+    }
+    if (role === 'proteine') {
+        add('colin', /^(filets? de )?colin\b(?!.*\b(panes?|cuisine)\b)/);
+        add('poisson pane', /^(poissons?|colins?|cabillauds?|filets? de poisson) panes?\b/);
+        add('cordon bleu', /^cordons? bleus?\b/); add('nuggets', /^nuggets?\b/);
+        add('surimi', /^(batonnets? de )?surimi\b/); add('jambon cru', /^jambon (cru|sec|de parme|de bayonne)\b/);
+        add('poulet entier', /^poulet (entier|fermier)\b(?!.*\b(roti|cuit)\b)/);
+    }
+    if (role === 'fromage') { add('raclette', /\braclette\b/); add('reblochon', /\breblochon\b/); }
+    if (['sauce','inconnu','condiment','dessert'].includes(role)) {
+        add('lait', /^lait (entier|demi ecreme|ecreme|uht)\b(?!.*\b(poudre|chocolat|vanille)\b)/);
+        add('bouillon', /^(cubes? de )?bouillon\b/);
+    }
     return tags;
 }
 async function chargerRecettesChefV2(mode, parRole) {
